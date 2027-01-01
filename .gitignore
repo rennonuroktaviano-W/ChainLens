@@ -1,0 +1,23 @@
+# Aturan kerja pribadi, jangan pernah masuk repo
+/Aturan AGENT/
+Aturan Github.txt
+aturan_github.md
+Prompt Explore AI*
+development_activity_checklist.*
+monorepo_project_structure_rules.*
+
+# Rahasia dan environment
+.env
+.env.*
+!.env.example
+*.pem
+*.jks
+*.keystore
+key.properties
+
+# Sistem operasi dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
