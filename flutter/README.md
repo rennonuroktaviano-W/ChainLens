@@ -4,7 +4,7 @@ Aplikasi mobile ChainLens untuk Android dan iOS, dibuat dengan Flutter dan Dart.
 
 ## Menjalankan
 
-Butuh Flutter 3.50 atau lebih baru (Dart 3.14.4 ke atas). Build Android butuh Android SDK. Build iOS butuh macOS dan Xcode.
+Butuh Flutter 3.47 atau lebih baru (Dart 3.13.0 ke atas). Build Android butuh Android SDK. Build iOS butuh macOS dan Xcode.
 
 ```bash
 flutter pub get

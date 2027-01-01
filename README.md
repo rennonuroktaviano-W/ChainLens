@@ -19,7 +19,7 @@ Dependency web dan mobile dikelola terpisah. Belum ada backend atau database.
 ## Kebutuhan
 
 - Web: Node.js 20.9 atau lebih baru
-- Mobile: Flutter 3.50 atau lebih baru, ditambah Android SDK atau Xcode
+- Mobile: Flutter 3.47 atau lebih baru, ditambah Android SDK atau Xcode
 
 ## Menjalankan web
 
