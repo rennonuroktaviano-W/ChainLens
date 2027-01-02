@@ -144,3 +144,35 @@
 
 **Commit terkait:**
 - Menambahkan halaman cek koin dan hasil analisis
+
+### Project: ChainLens
+**Modul/Halaman:** Landing page
+
+**Ringkasan:** Membuat landing page 3D yang mengikuti scroll, dengan tombol masuk tanpa login.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan landing page 3D di `/`.
+- [x] Menambahkan tombol Get started yang langsung membuka `/terminal` tanpa login.
+
+#### UI Update
+- [x] Menambahkan cerita koin 3D dalam tujuh bagian tanpa navbar, header, dan garis pemisah.
+- [x] Menyamakan latar gelap dari atas sampai footer.
+- [x] Menambahkan gambar koin biasa sebagai pengganti kalau browser tidak mendukung 3D.
+
+#### Logic Update
+- [x] Menghubungkan tahap animasi 3D dengan posisi scroll.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan landing page 3D

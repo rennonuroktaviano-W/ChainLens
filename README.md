@@ -2,7 +2,7 @@
 
 Terminal pribadi untuk menganalisis memecoin DEX tahap awal: keamanan kontrak, holder, likuiditas, dan skor risiko.
 
-Saat ini baru fondasi aplikasinya yang tersedia. Fitur analisis belum dibuat.
+Landing page, halaman cek koin, dan halaman hasil analisis sudah ada, tapi isinya masih koin contoh. Data asli belum tersambung.
 
 ## Struktur
 
