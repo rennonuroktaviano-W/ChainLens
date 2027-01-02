@@ -9,7 +9,7 @@ export function SiteHeader() {
         <LensMark />
         {site.name}
       </Link>
-      <span className="text-[13px] text-muted">Solana · data contoh, koin karangan</span>
+      <span className="text-[13px] text-muted">Solana · data langsung</span>
     </header>
   );
 }

@@ -1,70 +1,41 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SAMPLE_COINS } from "@/data/sample-coins";
-import { checksOf, riskScore, verdictOf } from "@/lib/risk";
+import { shortenAddress } from "@/lib/address";
+import { CRITICAL_SCORE, checksOf, riskScore, summarize, verdictOf } from "@/lib/risk";
 import type { CheckId, Coin } from "@/types/coin";
-import { AddressForm } from "./address-form";
 import { CheckList } from "./check-list";
 import { CopyAddress } from "./copy-address";
 import { HoldersPanel } from "./holders-panel";
 import { Panel } from "./panel";
 import { PriceChart } from "./price-chart";
 import { RiskRing } from "./risk-ring";
-import { STATUS_FILL, STATUS_TEXT } from "./status-style";
-
-const shorten = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
+import { STATUS_FILL } from "./status-style";
 
 export function CoinReport({ coin }: { coin: Coin }) {
-  const router = useRouter();
   const checks = checksOf(coin);
-  const score = riskScore(coin);
-  const verdict = verdictOf(score);
+  const score = riskScore(checks);
+  const verdict = verdictOf(checks);
   const biggest = checks
-    .filter((check) => check.points > 0)
+    .flatMap((check) => (check.points ? [{ ...check, points: check.points }] : []))
     .sort((a, b) => b.points - a.points)
     .slice(0, 5);
   const [selectedId, setSelectedId] = useState<CheckId>((biggest[0] ?? checks[0]).id);
   const selected = checks.find((check) => check.id === selectedId) ?? checks[0];
 
   return (
-    <main className="mx-auto flex max-w-[1440px] flex-col gap-4 px-6 pt-1 pb-10">
-      <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-        <AddressForm size="compact" onFound={({ slug }) => router.push(`/terminal/${slug}`)} />
-        <nav aria-label="Koin contoh" className="flex flex-wrap gap-2">
-          {SAMPLE_COINS.map((item) => {
-            const active = item.slug === coin.slug;
-            const itemScore = riskScore(item);
-            return (
-              <Link
-                key={item.slug}
-                href={`/terminal/${item.slug}`}
-                aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-2.5 rounded-md border px-3.5 font-semibold hover:bg-raised ${
-                  active ? "border-ink bg-raised" : "border-edge"
-                }`}
-              >
-                {item.ticker}
-                <span className={`font-bold ${STATUS_TEXT[verdictOf(itemScore).status]}`}>{itemScore}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-
+    <>
       <section className="flex animate-rise flex-wrap gap-x-12 gap-y-6 rounded-[10px] bg-panel p-7 max-sm:p-5">
         <RiskRing checks={checks} score={score} verdict={verdict} selected={selected.id} onSelect={setSelectedId} />
         <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-4.5 max-sm:basis-full">
           <div>
-            <h1 className="text-[34px] leading-[1.1] font-bold tracking-tight">{coin.name}</h1>
+            <h1 className="break-words text-[34px] leading-[1.1] font-bold tracking-tight">{coin.name}</h1>
             <div className="flex flex-wrap items-center gap-x-3.5 text-muted">
               <span>{coin.ticker}</span>
-              <span className="font-mono text-sm">{shorten(coin.address)}</span>
+              <span className="font-mono text-sm">{shortenAddress(coin.address)}</span>
               <CopyAddress address={coin.address} />
             </div>
-            <p className="mt-1.5 max-w-[62ch] text-lg">{coin.summary}</p>
+            <p className="mt-1.5 max-w-[62ch] text-lg">{summarize(checks)}</p>
           </div>
           <div>
             <h2 className="mb-1.5 text-base font-semibold">Penyumbang risiko terbesar</h2>
@@ -96,7 +67,8 @@ export function CoinReport({ coin }: { coin: Coin }) {
               {selected.label}: {selected.value}
             </strong>{" "}
             <span className="text-muted">
-              ({selected.points} dari maksimal {selected.max} poin)
+              ({selected.points === null ? "tidak ikut dihitung" : `${selected.points} dari maksimal ${selected.max} poin`}
+              {selected.critical && `, tanda fatal jadi skor minimal ${CRITICAL_SCORE}`})
             </span>
             <p className="mt-1 max-w-[70ch]">{selected.reason}</p>
           </div>
@@ -122,8 +94,9 @@ export function CoinReport({ coin }: { coin: Coin }) {
         <CheckList checks={checks} selected={selected.id} onSelect={setSelectedId} />
       </div>
       <p className="text-[13px] text-muted">
-        Skor rendah artinya tanda bahayanya sedikit, bukan berarti harganya bakal naik.
+        Skor rendah artinya tanda bahayanya sedikit, bukan berarti harganya bakal naik. Data dari blockchain Solana, RugCheck,
+        DexScreener, Jupiter, dan GeckoTerminal.
       </p>
-    </main>
+    </>
   );
 }

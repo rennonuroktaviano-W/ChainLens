@@ -7,6 +7,7 @@ const ICON: Record<CheckStatus, string> = {
   ok: "M4 10.5 8.2 15 16 5.5",
   warn: "M10 3.5V11M10 15.8V16",
   bad: "M5 5 15 15M15 5 5 15",
+  unknown: "M7 7.2a3 3 0 1 1 4.6 2.6c-1 .6-1.6 1.1-1.6 2.2M10 15.8V16",
 };
 
 type Props = { checks: Check[]; selected: CheckId; onSelect: (id: CheckId) => void };

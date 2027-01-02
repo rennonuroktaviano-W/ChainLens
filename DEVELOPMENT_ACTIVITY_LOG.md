@@ -176,3 +176,73 @@
 
 **Commit terkait:**
 - Menambahkan landing page 3D
+
+### Project: ChainLens
+**Modul/Halaman:** Halaman hasil analisis
+
+**Ringkasan:** Memperbaiki peringatan Next.js di `/terminal/[koin]` supaya bagian atas halaman langsung tampil saat pindah koin.
+
+#### Fixed
+- [x] Memindahkan pembacaan `params` ke dalam `<Suspense>` di halaman `/terminal/[koin]`.
+
+#### Add
+- [x] Menambahkan `coin-toolbar.tsx` untuk kolom alamat dan daftar koin contoh.
+- [x] Menambahkan `coin-report-skeleton.tsx` sebagai tampilan sementara saat hasil dimuat.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Memisahkan kolom alamat dan daftar koin contoh dari `coin-report.tsx`.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Mengganti koin contoh dengan data asli Solana
+
+### Project: ChainLens
+**Modul/Halaman:** Halaman cek koin dan hasil analisis
+
+**Ringkasan:** Mengganti koin contoh dengan data asli, jadi alamat koin Solana mana pun bisa dicek.
+
+#### Fixed
+- [x] Membaca pajak transfer langsung dari blockchain karena RugCheck mencatat 0% untuk koin yang punya pajak.
+- [x] Mencegah koin yang belum sehari atau punya satu bagian parah disebut "Risiko rendah".
+
+#### Add
+- [x] Menambahkan pengambil data RPC Solana, RugCheck, DexScreener, Jupiter, dan GeckoTerminal di `web/src/services/solana/`.
+- [x] Menambahkan daftar koin yang lagi ramai di `/terminal`.
+- [x] Menambahkan dukungan alamat pool serta link DexScreener dan Pump.fun di kolom alamat.
+- [x] Menambahkan pesan untuk alamat wallet, alamat Ethereum, dan layanan data yang sedang sibuk.
+- [x] Menambahkan `SOLANA_RPC_URL` di `web/.env.example`.
+
+#### UI Update
+- [x] Menambahkan status "Tidak ada data" pada pengecekan dan cincin skor.
+- [x] Mengganti kolom "Beli pertama" di tabel holder dengan tautan wallet ke Solscan.
+- [x] Menghapus tombol koin contoh dari halaman hasil analisis.
+- [x] Mengganti nama pengecekan "Bundle dan sniper" menjadi "Wallet orang dalam".
+- [x] Mengganti nama pengecekan "Volume palsu" menjadi "Perputaran volume".
+
+#### Logic Update
+- [x] Menghitung 12 pengecekan dan kesimpulannya dari data asli.
+- [x] Menambahkan skor minimal 60 untuk koin dengan tanda fatal, misalnya tidak bisa dijual.
+- [x] Menghapus `sample-coins.ts` dan `find-coin.ts`.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Menyambungkan website ke lima sumber data publik tanpa API key.
+
+**Commit terkait:**
+- Mengganti koin contoh dengan data asli Solana

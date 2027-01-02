@@ -1,8 +1,8 @@
 import { CountUp } from "@/components/ui/count-up";
-import type { Check, CheckId, CheckStatus } from "@/types/coin";
+import type { Check, CheckId, CheckStatus, Verdict } from "@/types/coin";
 import { STATUS_TEXT } from "./status-style";
 
-const STROKE: Record<CheckStatus, string> = { ok: "stroke-ok", warn: "stroke-warn", bad: "stroke-bad" };
+const STROKE: Record<CheckStatus, string> = { ok: "stroke-ok", warn: "stroke-warn", bad: "stroke-bad", unknown: "stroke-edge" };
 
 /** Busur searah jarum jam. Posisi dalam persen lingkaran, mulai dari atas. */
 function arc(radius: number, from: number, to: number) {
@@ -16,7 +16,7 @@ function arc(radius: number, from: number, to: number) {
 type Props = {
   checks: Check[];
   score: number;
-  verdict: { label: string; status: CheckStatus };
+  verdict: Verdict;
   selected: CheckId;
   onSelect: (id: CheckId) => void;
 };
@@ -35,7 +35,10 @@ export function RiskRing({ checks, score, verdict, selected, onSelect }: Props) 
           return (
             <g key={check.id} fill="none" onClick={() => onSelect(check.id)} className="cursor-pointer">
               <path d={arc(168, from, to)} strokeWidth="34" className="stroke-line" />
-              {check.points > 0 && (
+              {check.points === null && (
+                <path d={arc(168, from, to)} strokeWidth="34" strokeDasharray="3 5" className={STROKE.unknown} />
+              )}
+              {check.points !== null && check.points > 0 && (
                 <path
                   d={arc(168, from, from + (to - from) * (check.points / check.max))}
                   strokeWidth="34"

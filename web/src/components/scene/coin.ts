@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { CHECKS } from "@/data/checks";
-import { SAMPLE_COINS } from "@/data/sample-coins";
-import { statusOf } from "@/lib/risk";
+import type { CheckId } from "@/types/coin";
 import { clamp, mix, seededRandom } from "@/utils/math";
 import { addMesh, addRod, ball, extrude, glossy, insideLens, outsideLens, vec, xray, type LensUniform } from "./toolkit";
 
@@ -10,9 +9,24 @@ const DIM = new THREE.Color(0x12292d);
 const STATUS_COLOR = { ok: 0x4fc3b1, warn: 0xf2c35e, bad: 0xff5a3a } as const;
 const RING_COLOR = { ok: 0x37575b, warn: 0xf2c35e, bad: 0xf0583a } as const;
 
+/** Warna potongan koin di animasi. Cuma hiasan, bukan hasil pengecekan koin tertentu. */
+const WEDGE_STATUS: Record<CheckId, keyof typeof STATUS_COLOR> = {
+  sellable: "ok",
+  mint: "bad",
+  freeze: "ok",
+  tax: "ok",
+  liquidityLock: "bad",
+  topHolders: "bad",
+  dev: "bad",
+  bundle: "bad",
+  liquidity: "bad",
+  volume: "bad",
+  age: "bad",
+  social: "warn",
+};
+
 /** Satu potong koin untuk tiap pengecekan. Lebarnya mengikuti bobot pengecekan itu. */
 function createWedges(coin: THREE.Group, lens: LensUniform) {
-  const sample = SAMPLE_COINS[0];
   const random = seededRandom(5);
   let start = 0;
   return CHECKS.map((check) => {
@@ -25,7 +39,7 @@ function createWedges(coin: THREE.Group, lens: LensUniform) {
     shape.absarc(0, 0, 2.2, from, to, true);
     shape.absarc(0, 0, 1.62, to, from, false);
     const geometry = extrude(shape, 0.4, 0.045, 28);
-    const status = statusOf(sample.checks[check.id].points, check.max);
+    const status = WEDGE_STATUS[check.id];
     const material = outsideLens(glossy(0xe8792b, 0.3, 0.55), lens);
 
     const group = new THREE.Group();

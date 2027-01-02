@@ -5,14 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SceneFrame } from "@/components/scene/coin-scene";
 import { DIVE_MS } from "@/components/scene/timing";
 import { useCoinScene } from "@/components/scene/use-coin-scene";
-import { SAMPLE_COINS } from "@/data/sample-coins";
-import { riskScore } from "@/lib/risk";
 import { clamp } from "@/utils/math";
 import { FlatCoin } from "./flat-coin";
 import { STORY } from "./story";
 
 const LAST_STAGE = STORY.length;
-const EXAMPLE_SCORE = riskScore(SAMPLE_COINS[0]);
+// Angka ilustrasi di koin 3D, bukan skor koin sungguhan.
+const EXAMPLE_SCORE = 64;
 
 /** Tahap cerita dari posisi scroll: 0 di layar pertama, naik 1 tiap bagian. */
 function stageFromScroll(story: HTMLElement | null) {
@@ -149,7 +148,7 @@ export function LandingPage() {
           <div ref={scoreNumber} className="leading-[0.95] font-extrabold tracking-[-0.05em]">
             {EXAMPLE_SCORE}
           </div>
-          <div className="text-sm text-soft">koin contoh</div>
+          <div className="text-sm text-soft">contoh skor</div>
         </div>
       </div>
 

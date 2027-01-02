@@ -1,30 +1,30 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { findCoin } from "@/lib/find-coin";
-import type { Coin } from "@/types/coin";
+import { parseAddress } from "@/lib/address";
 
-type Props = { size: "large" | "compact"; onFound: (coin: Coin) => void };
+type Props = {
+  size: "large" | "compact";
+  onSubmit: (address: string) => void;
+  /** Isi dan pesan awal, misalnya saat alamat sebelumnya gagal dicek. */
+  initial?: { query: string; error: string };
+};
 
-export function AddressForm({ size, onFound }: Props) {
-  const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
+export function AddressForm({ size, onSubmit, initial }: Props) {
+  const [query, setQuery] = useState(initial?.query ?? "");
+  const [error, setError] = useState(initial?.error ?? "");
   const large = size === "large";
   const errorId = `address-error-${size}`;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!query.trim()) {
-      setError("Isi dulu alamat koinnya.");
-      return;
-    }
-    const coin = findCoin(query);
-    if (!coin) {
-      setError("Sementara baru ada tiga koin contoh: NASGOR, OREN, dan PAYUNG.");
+    const result = parseAddress(query);
+    if ("error" in result) {
+      setError(result.error);
       return;
     }
     setQuery("");
-    onFound(coin);
+    onSubmit(result.address);
   };
 
   return (

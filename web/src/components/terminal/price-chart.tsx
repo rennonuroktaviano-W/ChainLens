@@ -1,52 +1,64 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
+import { formatDuration, formatPrice, formatUsd } from "@/lib/format";
 import type { Candle, Coin, Timeframe } from "@/types/coin";
+import { Panel } from "./panel";
 
 const GRID = [0.1, 0.37, 0.63, 0.9];
 
-function groupCandles(candles: Candle[], { size, count }: Timeframe): Candle[] {
-  const grouped: Candle[] = [];
-  for (let i = 0; i < candles.length; i += size) {
-    const part = candles.slice(i, i + size);
-    grouped.push({
-      open: part[0].open,
-      high: Math.max(...part.map((c) => c.high)),
-      low: Math.min(...part.map((c) => c.low)),
-      close: part[part.length - 1].close,
-      volume: part.reduce((sum, c) => sum + c.volume, 0),
-    });
+/** Menggabungkan candle ke rentang waktu yang lebih besar. Menit tanpa transaksi memang tidak punya candle. */
+function groupCandles(candles: Candle[], { minutes, count }: Timeframe): Candle[] {
+  const grouped = new Map<number, Candle>();
+  for (const candle of candles) {
+    const time = Math.floor(candle.time / (minutes * 60)) * minutes * 60;
+    const group = grouped.get(time);
+    if (!group) {
+      grouped.set(time, { ...candle, time });
+      continue;
+    }
+    group.high = Math.max(group.high, candle.high);
+    group.low = Math.min(group.low, candle.low);
+    group.close = candle.close;
+    group.volume += candle.volume;
   }
-  return grouped.slice(-count);
-}
-
-function timeAgo(minutes: number) {
-  if (minutes < 60) return `${minutes} menit lalu`;
-  return minutes < 2880 ? `${minutes / 60} jam lalu` : `${minutes / 1440} hari lalu`;
+  return [...grouped.values()].slice(-count);
 }
 
 const percent = (value: number) => `${value.toFixed(3)}%`;
 
 export function PriceChart({ coin }: { coin: Coin }) {
-  const { candles, minutesPerCandle, timeframes } = coin.chart;
+  if (coin.chart) return <Chart chart={coin.chart} price={coin.price} checkedAt={coin.checkedAt} />;
+  return (
+    <Panel title="Harga" className="flex-[999_1_560px]">
+      {coin.price !== null && <p className="text-[22px] font-bold">{formatPrice(coin.price)}</p>}
+      <p className="text-muted">Grafiknya belum tersedia di GeckoTerminal. Coba cek lagi beberapa saat lagi.</p>
+    </Panel>
+  );
+}
+
+type ChartProps = { chart: NonNullable<Coin["chart"]>; price: number | null; checkedAt: number };
+
+function Chart({ chart: { candles, timeframes }, price, checkedAt }: ChartProps) {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
 
   const shown = groupCandles(candles, timeframes[active]);
   const top = Math.max(...shown.map((c) => c.high)) * 1.03;
   const bottom = Math.min(...shown.map((c) => c.low)) * 0.97;
-  const maxVolume = Math.max(...shown.map((c) => c.volume));
+  const maxVolume = Math.max(...shown.map((c) => c.volume)) || 1;
   const y = (price: number) => ((top - price) / (top - bottom)) * 100;
-  const usd = (price: number) => `$${price.toFixed(coin.priceDecimals).replace(".", ",")}`;
   const current = shown[hovered ?? shown.length - 1];
-  const minutes = Math.min(shown.length * timeframes[active].size, candles.length) * minutesPerCandle;
+  const ago = (time: number) => `${formatDuration(checkedAt - time * 1000)} lalu`;
+  const last = shown[shown.length - 1].time;
+  const isLive = checkedAt - last * 1000 < timeframes[active].minutes * 120_000;
   const delay = (i: number): CSSProperties => ({ animationDelay: `${(i / shown.length) * 500}ms` });
 
   return (
     <section className="min-w-0 flex-[999_1_560px] rounded-[10px] bg-panel px-6 py-5">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <h2 className="text-lg font-semibold">Harga</h2>
-        <span className="text-[22px] font-bold">{usd(coin.price)}</span>
+        <span className="text-[22px] font-bold">{formatPrice(price ?? current.close)}</span>
         <div className="ml-auto flex gap-1">
           {timeframes.map((timeframe, i) => (
             <button
@@ -65,15 +77,16 @@ export function PriceChart({ coin }: { coin: Coin }) {
         </div>
       </div>
       <p className="mt-0.5 mb-3 min-h-10 text-[13px] text-muted">
-        Buka {usd(current.open)} · Tertinggi {usd(current.high)} · Terendah {usd(current.low)} · Tutup {usd(current.close)}
+        Buka {formatPrice(current.open)} · Tertinggi {formatPrice(current.high)} · Terendah {formatPrice(current.low)} · Tutup{" "}
+        {formatPrice(current.close)} · Volume {formatUsd(current.volume)}
       </p>
 
-      <div key={active} className="mr-21" onPointerLeave={() => setHovered(null)}>
+      <div key={active} className="mr-24" onPointerLeave={() => setHovered(null)}>
         <div className="relative h-75">
           {GRID.map((line) => (
             <div key={line} className="absolute inset-x-0 border-t border-line" style={{ top: percent(line * 100) }}>
               <span className="absolute -top-2.25 left-full ml-2 text-xs leading-4.5 text-muted">
-                {usd(top - (top - bottom) * line)}
+                {formatPrice(top - (top - bottom) * line)}
               </span>
             </div>
           ))}
@@ -115,8 +128,8 @@ export function PriceChart({ coin }: { coin: Coin }) {
           <span className="absolute bottom-0 left-full ml-2 text-xs text-muted">Volume</span>
         </div>
         <div className="mt-1.5 flex justify-between text-xs text-muted">
-          <span>{timeAgo(minutes)}</span>
-          <span>sekarang</span>
+          <span>{ago(shown[0].time)}</span>
+          <span>{isLive ? "sekarang" : ago(last)}</span>
         </div>
       </div>
     </section>

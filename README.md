@@ -1,8 +1,8 @@
 # ChainLens
 
-Terminal pribadi untuk menganalisis memecoin DEX tahap awal: keamanan kontrak, holder, likuiditas, dan skor risiko.
+Terminal pribadi untuk menganalisis memecoin DEX tahap awal di Solana: keamanan kontrak, holder, likuiditas, dan skor risiko.
 
-Landing page, halaman cek koin, dan halaman hasil analisis sudah ada, tapi isinya masih koin contoh. Data asli belum tersambung.
+Tempel alamat koin Solana mana pun, lalu hasilnya dihitung dari data langsung: blockchain Solana, RugCheck, DexScreener, Jupiter, dan GeckoTerminal. Semuanya bisa dipakai tanpa API key.
 
 ## Struktur
 

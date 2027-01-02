@@ -11,8 +11,9 @@
 | Aplikasi | Variabel | Cara mengisi |
 | --- | --- | --- |
 | Web | `NEXT_PUBLIC_API_BASE_URL` | `web/.env.local` |
+| Web | `SOLANA_RPC_URL` | `web/.env.local` |
 
-Variabel ini boleh kosong selama backend belum ada. Nilainya bisa dibaca pengguna aplikasi, jadi jangan dipakai untuk API key.
+Keduanya boleh kosong. Nilai `NEXT_PUBLIC_API_BASE_URL` bisa dibaca pengguna aplikasi, jadi jangan dipakai untuk API key. `SOLANA_RPC_URL` cuma dibaca server.
 
 ## Alur kerja
 

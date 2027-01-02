@@ -9,9 +9,9 @@ export const CHECKS: readonly CheckDefinition[] = [
   { id: "liquidityLock", label: "Kunci likuiditas (LP)", max: 15 },
   { id: "topHolders", label: "10 holder teratas", max: 10 },
   { id: "dev", label: "Wallet dev", max: 7 },
-  { id: "bundle", label: "Bundle dan sniper", max: 8 },
+  { id: "bundle", label: "Wallet orang dalam", max: 8 },
   { id: "liquidity", label: "Likuiditas", max: 7 },
-  { id: "volume", label: "Volume palsu", max: 5 },
+  { id: "volume", label: "Perputaran volume", max: 5 },
   { id: "age", label: "Umur koin", max: 2 },
   { id: "social", label: "Sosial", max: 3 },
 ];
