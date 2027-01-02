@@ -1,6 +1,7 @@
 import { formatChange, formatCount, formatDuration, formatPercent, formatUsd } from "@/lib/format";
+import { findPotential } from "@/lib/potential";
 import { checksOf, riskScore } from "@/lib/risk";
-import type { Candle, Check, CheckId, CheckResult, Momentum, PlanLevel, Signal, SignalCondition, SignalKind, TradePlan } from "@/types/coin";
+import type { Candle, Check, CheckId, CheckResult, Momentum, PlanLevel, Potential, Signal, SignalCondition, SignalKind, TradePlan } from "@/types/coin";
 
 const HOUR_MS = 3_600_000;
 
@@ -16,6 +17,10 @@ export const RULES = {
   lateDrop: 50,
   nearPeakDrop: 35,
   minBuyShare: 50,
+  /** Poin kunci LP tertinggi yang masih boleh dibeli: terkunci minimal 80%, atau penyedianya banyak orang. */
+  maxLockPoints: 4,
+  /** Mulai poin ini, LP koin baru dianggap bisa ditarik sendiri oleh pembuatnya. */
+  pullableLockPoints: 9,
   concentratedAgeMs: 7 * 24 * HOUR_MS,
 } as const;
 
@@ -43,7 +48,7 @@ export const PLAN_RULES = {
 } as const;
 
 /** Naikkan kalau aturan sinyal berubah, supaya akurasinya dihitung dari awal dan tidak tercampur aturan lama. */
-export const RULES_VERSION = 2;
+export const RULES_VERSION = 3;
 
 export const SIGNAL_LABEL: Record<SignalKind, string> = { buy: "Layak beli", wait: "Tunggu dulu", late: "Telat", danger: "Bahaya" };
 
@@ -56,6 +61,8 @@ type Input = {
   ageMs: number | null;
   marketCapUsd: number | null;
   holderCount: number | null;
+  /** `false` kalau koinnya masih di kurva launchpad. */
+  hasPool: boolean;
   now: number;
 };
 
@@ -79,6 +86,10 @@ function findDanger(checks: Map<CheckId, Check>, { liquidityUsd, ageMs }: Input)
   for (const id of ["sellable", "mint", "freeze", "tax", "liquidityLock", "dev", "bundle"] as const) {
     const check = checks.get(id);
     if (check?.status === "bad") return check.reason;
+  }
+  const lock = checks.get("liquidityLock");
+  if (isEarly(ageMs) && (lock?.points ?? 0) >= RULES.pullableLockPoints) {
+    return "Likuiditasnya tidak dikunci dan bisa ditarik kapan aja. Di koin sebaru ini, itu cara rug yang paling sering.";
   }
   if (liquidityUsd !== null && liquidityUsd < RULES.exitLiquidityUsd) {
     return `Likuiditasnya cuma ${formatUsd(liquidityUsd)}. Begitu beli, bakal susah jual lagi tanpa menjatuhkan harga.`;
@@ -132,7 +143,7 @@ export function buildSignal(input: Input): Signal {
   const safety: SignalCondition[] = [
     { label: "Bisa dijual lagi", value: valueOf("sellable"), passed: safe("sellable") },
     { label: "Kontrak tidak bisa diubah dev", value: contract ? "Aman" : contract === null ? "Tidak ada data" : "Masih bisa", passed: contract },
-    { label: "Likuiditas tidak gampang ditarik", value: valueOf("liquidityLock"), passed: safe("liquidityLock") },
+    { label: "Likuiditas tidak gampang ditarik", value: valueOf("liquidityLock"), passed: test(checks.get("liquidityLock")?.points ?? null, (points) => points <= RULES.maxLockPoints) },
     { label: `Likuiditas minimal ${formatUsd(minLiquidity)}`, value: show(liquidityUsd, formatUsd), passed: test(liquidityUsd, (v) => v >= minLiquidity) },
     { label: "Koin tidak numpuk di sedikit wallet", value: `10 teratas ${valueOf("topHolders").toLowerCase()}`, passed: safe("topHolders", "dev", "bundle") },
     { label: `Umur lebih dari ${formatDuration(minAge)}`, value: show(ageMs, formatDuration), passed: test(ageMs, (v) => v >= minAge) },
@@ -173,20 +184,28 @@ export function buildSignal(input: Input): Signal {
     { label: "Masih dekat puncak 24 jam", value: show(hasChart ? drop : null, (v) => `${formatPercent(v)} di bawah puncak`), passed: test(hasChart ? drop : null, (v) => v <= RULES.nearPeakDrop) },
   ];
   const conditions = [...safety, trend, notLate, ...support];
-  const result = (kind: SignalKind, reason: string, plan: TradePlan | null = null): Signal => ({ kind, reason, conditions, plan });
+  const plan = price === null || safe("sellable") === false ? null : planFor(input, price, early);
+  const passed = (condition: SignalCondition) => condition.passed === true;
+  const potential = (kind: SignalKind): Potential => {
+    if (kind === "danger") return { found: false, reason: "Tidak dihitung karena koinnya berbahaya." };
+    if (kind === "late") return { found: false, reason: "Kenaikan besarnya sudah lewat." };
+    if (!safety.every(passed)) return { found: false, reason: "Syarat keamanannya belum terpenuhi semua." };
+    if (!input.hasPool) return { found: false, reason: "Koinnya masih di kurva launchpad, jadi targetnya belum bisa dihitung." };
+    return findPotential(input);
+  };
+  const result = (kind: SignalKind, reason: string): Signal => ({ kind, reason, conditions, plan, potential: potential(kind) });
 
   const danger = findDanger(checks, input);
   if (danger) return result("danger", danger);
   const late = early ? findEarlyLate(rise, drop, marketCapUsd) : findLate(rise1h, rise6h, rise24h, drop);
   if (late) return result("late", late);
 
-  const passed = (condition: SignalCondition) => condition.passed === true;
   const missed = support.filter((condition) => !passed(condition));
   if (price !== null && safety.every(passed) && passed(trend) && passed(notLate) && missed.length <= 1) {
     if (!hasChart) return result("wait", "Syarat lainnya sudah bagus, tapi grafik harganya belum bisa diambil, jadi puncak harganya belum ketahuan.");
     const note = missed.length ? ` Satu yang belum terpenuhi: ${missed[0].label.toLowerCase()}.` : "";
     const opening = early ? `Baru rilis ${formatDuration(ageMs ?? 0)} lalu, risikonya rendah, dan harganya lagi naik.` : "Risikonya rendah, harganya lagi naik, dan belum kelewat tinggi.";
-    return result("buy", opening + note, planFor(input, price, early));
+    return result("buy", opening + note);
   }
   const unknown = safety.filter((condition) => condition.passed === null);
   if (unknown.length) return result("wait", `Data keamanannya belum lengkap: ${unknown.map(({ label }) => label.toLowerCase()).join(", ")}. Jangan masuk sebelum jelas.`);

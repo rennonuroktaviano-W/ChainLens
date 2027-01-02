@@ -378,3 +378,65 @@
 
 **Commit terkait:**
 - Menambahkan papan sinyal realtime dan catatan akurasi
+
+### Project: ChainLens
+**Modul/Halaman:** Notifikasi sinyal
+
+**Ringkasan:** Mengabari lewat bunyi dan notifikasi browser saat ada sinyal baru, TP, atau stop loss.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan bunyi dan notifikasi browser untuk sinyal baru, TP, dan stop loss.
+
+#### UI Update
+- [x] Menambahkan tombol untuk menyalakan dan mematikan notifikasi di papan.
+
+#### Logic Update
+- [x] Mengabari tiap kejadian sekali saja, dan cuma dari satu tab.
+- [x] Memakai satu sambungan papan untuk semua halaman terminal.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan notifikasi, target harga, dan memperketat keamanan sinyal
+
+### Project: ChainLens
+**Modul/Halaman:** Keamanan sinyal dan target harga di analisa koin
+
+**Ringkasan:** Menolak koin baru yang likuiditasnya bisa ditarik dan menampilkan stop loss, TP, serta target multi-bagger di analisa tiap koin.
+
+#### Fixed
+- [x] Memperbaiki sinyal layak beli yang keluar untuk koin dengan LP tidak dikunci.
+- [x] Memperbaiki sinyal yang tetap terlihat untung padahal likuiditasnya sudah ditarik.
+
+#### Add
+- [x] Menambahkan stop loss dan TP di analisa semua koin yang bisa dijual.
+- [x] Menambahkan target multi-bagger dalam kelipatan, persen, dan market cap.
+
+#### UI Update
+- [x] Menampilkan status "Likuiditas ditarik" di sinyal sebelumnya.
+
+#### Logic Update
+- [x] Menghitung likuiditas yang ditarik sebagai rugi total di akurasi.
+- [x] Menaikkan versi aturan sinyal ke 3, jadi akurasinya dihitung dari awal.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- [x] Menambahkan kolom `drained` di tabel `board_signals`.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan notifikasi, target harga, dan memperketat keamanan sinyal

@@ -63,13 +63,19 @@ export type PlanLevel = { price: number; change: number; marketCap: number | nul
 /** Patokan keluar dari posisi, dihitung dari aturan tetap. */
 export type TradePlan = { stop: PlanLevel; targets: PlanLevel[] };
 
+/** Target kenaikan besar, atau alasan kenapa belum ada. */
+export type Potential =
+  | { found: true; multiple: number; marketCap: number; price: number; netBuyPerHour: number }
+  | { found: false; reason: string };
+
 export type Signal = {
   kind: SignalKind;
   reason: string;
   /** Syarat sinyal beli dan hasilnya. */
   conditions: SignalCondition[];
-  /** Cuma ada di sinyal beli. */
+  /** Dihitung dari harga sekarang. Kosong kalau harganya tidak ada atau koinnya tidak bisa dijual. */
   plan: TradePlan | null;
+  potential: Potential;
 };
 
 /** Tautan yang dicantumkan pembuat koin. Isinya tidak diperiksa. */

@@ -48,6 +48,8 @@ export type PastSignal = {
   /** Berapa target yang sudah kena. */
   targetsHit: number;
   stopped: boolean;
+  /** Likuiditasnya hilang setelah sinyal keluar, jadi koinnya praktis tidak bisa dijual. */
+  drained: boolean;
 };
 
 /** Koin yang baru rilis, belum dicek. */

@@ -73,7 +73,8 @@ export async function inspectCoin(address: string, options: Options): Promise<Sc
   const born = bornAt(pairs, token);
   const ageMs = born === null ? null : now - born;
   const price = token?.usdPrice ?? (Number(pairs[0]?.priceUsd) || null);
-  const liquidityUsd = total(pairs, (pair) => pair.liquidity?.usd) || (token?.liquidity ?? curveLiquidity(report));
+  const poolLiquidity = total(pairs, (pair) => pair.liquidity?.usd);
+  const liquidityUsd = poolLiquidity || (token?.liquidity ?? curveLiquidity(report));
   const momentum = readMomentum(token, pairs);
   const volumeUsd = momentum.find(({ label }) => label === "24j")?.volume ?? null;
 
@@ -97,7 +98,7 @@ export async function inspectCoin(address: string, options: Options): Promise<Sc
     ticker: token?.symbol || pairs[0]?.baseToken.symbol || report?.tokenMeta?.symbol || "?",
     price,
     icon: iconOf(token),
-    signal: buildSignal({ checks, momentum, candles, price, liquidityUsd, ageMs, marketCapUsd, holderCount, now }),
+    signal: buildSignal({ checks, momentum, candles, price, liquidityUsd, ageMs, marketCapUsd, holderCount, hasPool: Boolean(poolLiquidity), now }),
     momentum,
     liquidityUsd,
     marketCapUsd,

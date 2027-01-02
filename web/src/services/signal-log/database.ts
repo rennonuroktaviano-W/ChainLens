@@ -52,10 +52,17 @@ const SCHEMA = `
     last_price_at INTEGER NOT NULL,
     targets_hit INTEGER NOT NULL DEFAULT 0,
     stopped INTEGER NOT NULL DEFAULT 0,
+    drained INTEGER NOT NULL DEFAULT 0,
     settled INTEGER NOT NULL DEFAULT 0
   ) STRICT;
   CREATE INDEX IF NOT EXISTS board_signals_by_time ON board_signals (signaled_at);
 `;
+
+/** Untuk file yang dibuat sebelum kolom ini ada. */
+function addDrainedColumn(database: DatabaseSync) {
+  const columns = database.prepare("PRAGMA table_info(board_signals)").all();
+  if (!columns.some(({ name }) => name === "drained")) database.exec("ALTER TABLE board_signals ADD COLUMN drained INTEGER NOT NULL DEFAULT 0");
+}
 
 // Disimpan di globalThis supaya filenya tidak dibuka ulang tiap kali kode dimuat ulang saat pengembangan.
 const shared = globalThis as typeof globalThis & { signalDatabase?: DatabaseSync };
@@ -68,6 +75,7 @@ export function openDatabase(): DatabaseSync {
   const database = new DatabaseSync(join(folder, "signals.db"), { timeout: 5_000 });
   database.exec("PRAGMA journal_mode = WAL");
   database.exec(SCHEMA);
+  addDrainedColumn(database);
   shared.signalDatabase = database;
   return database;
 }

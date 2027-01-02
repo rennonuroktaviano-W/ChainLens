@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useState } from "react";
-import { formatAge, formatChange, formatCount, formatPrice, formatUsd } from "@/lib/format";
+import { formatAge, formatAmount, formatChange, formatCount } from "@/lib/format";
 import { statusOf, type PastStatus } from "@/lib/past-signals";
 import type { PastSignal } from "@/types/board";
 import { Change } from "./change";
@@ -9,11 +9,8 @@ import { CoinIcon } from "./coin-icon";
 const SHOWN_FIRST = 8;
 const TONE: Record<PastStatus["tone"], string> = { ok: "text-ok", warn: "text-warn", bad: "text-bad", muted: "text-soft" };
 
-/** Market cap kalau ada, kalau tidak harganya. */
-const amount = (price: number, marketCap: number | null) => (marketCap === null ? formatPrice(price) : `MC ${formatUsd(marketCap)}`);
-
 function PastSignalRow({ signal, now }: { signal: PastSignal; now: number }) {
-  const { address, name, ticker, icon, plan, entryPrice, entryMarketCap, lastPrice, signaledAt } = signal;
+  const { address, name, ticker, icon, plan, entryPrice, entryMarketCap, lastPrice, signaledAt, drained } = signal;
   const status = statusOf(signal, now);
   const change = (lastPrice / entryPrice - 1) * 100;
   const lastMarketCap = entryMarketCap === null ? null : entryMarketCap * (lastPrice / entryPrice);
@@ -37,22 +34,28 @@ function PastSignalRow({ signal, now }: { signal: PastSignal; now: number }) {
       <dl className="mt-3 grid grid-cols-5 gap-x-4 gap-y-3 max-sm:grid-cols-3 max-sm:gap-x-3">
         <div>
           <dt className="text-[13px] text-muted">Masuk</dt>
-          <dd className="font-semibold">{amount(entryPrice, entryMarketCap)}</dd>
+          <dd className="font-semibold">{formatAmount(entryPrice, entryMarketCap)}</dd>
         </div>
         {levels.map(({ label, level, tone }) => (
           <div key={label}>
             <dt className="text-[13px] text-muted">{label}</dt>
             <dd>
               <span className={`block font-semibold ${tone}`}>{formatChange(level.change)}</span>
-              <span className="block text-sm">{amount(level.price, level.marketCap)}</span>
+              <span className="block text-sm">{formatAmount(level.price, level.marketCap)}</span>
             </dd>
           </div>
         ))}
         <div>
           <dt className="text-[13px] text-muted">Harga terakhir</dt>
           <dd>
-            <span className="block font-semibold"><Change value={change} /></span>
-            <span className="block text-sm">{amount(lastPrice, lastMarketCap)}</span>
+            {drained ? (
+              <span className="block font-semibold text-bad">Tidak bisa dijual</span>
+            ) : (
+              <>
+                <span className="block font-semibold"><Change value={change} /></span>
+                <span className="block text-sm">{formatAmount(lastPrice, lastMarketCap)}</span>
+              </>
+            )}
           </dd>
         </div>
       </dl>

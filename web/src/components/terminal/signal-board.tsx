@@ -1,10 +1,11 @@
 "use client";
 
-import { useBoard } from "@/hooks/use-board";
 import { useNow } from "@/hooks/use-now";
 import { formatCount } from "@/lib/format";
 import type { BoardState } from "@/types/board";
+import { useBoard } from "./board-provider";
 import { IncomingCoins } from "./incoming-coins";
+import { NotificationToggle } from "./notification-toggle";
 import { PastSignals } from "./past-signals";
 import { SignalCard } from "./signal-card";
 
@@ -20,6 +21,7 @@ function LiveStatus({ isLive, arrivedLastHour, watching, inspected }: { isLive: 
       {counts.map(({ label, value }) => (
         <p key={label} className="text-soft"><strong className="font-semibold text-ink">{formatCount(value)}</strong> {label}</p>
       ))}
+      <NotificationToggle />
     </div>
   );
 }

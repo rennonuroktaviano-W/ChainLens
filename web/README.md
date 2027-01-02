@@ -73,13 +73,24 @@ Kalau aturannya diubah, naikkan `RULES_VERSION` supaya akurasinya dihitung dari 
 
 Koin di bawah 6 jam pakai `EARLY_RULES`, sisanya pakai `RULES`. Keduanya ada di `src/lib/signal.ts`.
 
-Sinyal layak beli punya stop loss dan dua target untung dari `PLAN_RULES`. Stop loss diambil dari titik terendah terakhir, dibatasi 15 sampai 30 persen (minimal 20 persen kalau likuiditasnya di bawah $20 rb). TP 1 dan TP 2 adalah 2 kali dan 4 kali jarak stop loss.
+Koin baru yang likuiditasnya bisa ditarik sendiri oleh pembuatnya selalu Bahaya, walaupun syarat lainnya bagus.
+
+Tiap koin yang bisa dijual punya stop loss dan dua target untung dari `PLAN_RULES`. Stop loss diambil dari titik terendah terakhir, dibatasi 15 sampai 30 persen (minimal 20 persen kalau likuiditasnya di bawah $20 rb). TP 1 dan TP 2 adalah 2 kali dan 4 kali jarak stop loss.
+
+Target multi-bagger dihitung di `src/lib/potential.ts`: seberapa jauh harga terdorong kalau laju pembelian bersihnya bertahan sejam lagi. Yang dipakai laju terkecil antara 5 menit dan sejam terakhir, dibatasi 10x dan likuiditas minimal 5% dari market cap. Ini skenario, bukan perkiraan peluang.
+
+## Notifikasi
+
+Tombol "Nyalakan notifikasi" di papan menyalakan bunyi dan notifikasi browser untuk sinyal baru, TP, stop loss, dan likuiditas yang ditarik. Jalannya di browser, jadi minimal satu tab ChainLens harus tetap terbuka, di halaman terminal mana pun. Kalau tabnya lebih dari satu, cuma satu yang berbunyi.
+
+- Setelah halaman dimuat ulang, bunyinya baru keluar sesudah halamannya diklik sekali. Ini aturan browser.
+- Notifikasi butuh `localhost` atau HTTPS. Di Chrome Android cuma bunyi.
 
 ## Catatan sinyal
 
 Tiap sinyal yang dihitung dicatat di SQLite, `web/.data/signals.db`. Harganya diukur lagi 1, 6, dan 24 jam kemudian. Pengukurnya jalan tiap 5 menit selama server hidup, tanpa perlu membuka browser. Untuk sinyal beli, dicatat juga mana yang kena duluan antara TP 1 dan stop loss selama harganya masih diikuti.
 
-Sinyal yang pernah tampil di papan disimpan di tabel `board_signals`. Setelah kartunya hilang, sinyalnya pindah ke bagian "Sinyal sebelumnya" (30 terakhir) dan harganya tetap diikuti tiap 5 detik sampai kena stop loss, kena TP terakhir, atau lewat 24 jam. Yang terjadi selama server mati tidak tercatat.
+Sinyal yang pernah tampil di papan disimpan di tabel `board_signals`. Setelah kartunya hilang, sinyalnya pindah ke bagian "Sinyal sebelumnya" (30 terakhir) dan harganya tetap diikuti tiap 5 detik sampai kena stop loss, kena TP terakhir, atau lewat 24 jam. Kalau likuiditasnya ditarik, hasilnya dihitung rugi total walaupun harganya masih tercatat. Yang terjadi selama server mati tidak tercatat.
 
 - Memakai `node:sqlite` bawaan Node.js, tanpa server database.
 - Kalau server mati saat waktunya mengukur, harganya diambil belakangan dari riwayat GeckoTerminal.

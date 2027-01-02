@@ -34,7 +34,7 @@ function insertSignal({ address, name, ticker, signal, price, checkedAt }: Coin)
       });
     if (inserted.changes) {
       const addOutcome = database.prepare("INSERT INTO outcomes (signal_id, hours, due_at) VALUES (?, ?, ?)");
-      if (signal.plan) {
+      if (signal.kind === "buy" && signal.plan) {
         database
           .prepare("INSERT INTO plans (signal_id, stop_price, target_price) VALUES (?, ?, ?)")
           .run(inserted.lastInsertRowid, signal.plan.stop.price, signal.plan.targets[0].price);

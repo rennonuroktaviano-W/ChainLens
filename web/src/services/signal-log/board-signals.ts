@@ -1,5 +1,5 @@
 import "server-only";
-import { advance, FOLLOW_MS, isSettled } from "@/lib/past-signals";
+import { advance, FOLLOW_MS, isSettled, type Quote } from "@/lib/past-signals";
 import type { PastSignal } from "@/types/board";
 import type { TradePlan } from "@/types/coin";
 import { openDatabase } from "./database";
@@ -7,12 +7,12 @@ import { openDatabase } from "./database";
 const HISTORY_SIZE = 30;
 
 const COLUMNS = `id, address, name, ticker, icon, signaled_at AS signaledAt, entry_price AS entryPrice, entry_market_cap AS entryMarketCap,
-  plan, last_price AS lastPrice, last_price_at AS lastPriceAt, targets_hit AS targetsHit, stopped`;
+  plan, last_price AS lastPrice, last_price_at AS lastPriceAt, targets_hit AS targetsHit, stopped, drained`;
 
-type Row = Omit<PastSignal, "plan" | "stopped"> & { plan: string; stopped: number };
+type Row = Omit<PastSignal, "plan" | "stopped" | "drained"> & { plan: string; stopped: number; drained: number };
 type NewSignal = Pick<PastSignal, "address" | "name" | "ticker" | "icon" | "signaledAt" | "entryPrice" | "entryMarketCap" | "plan">;
 
-const toSignal = (row: Row): PastSignal => ({ ...row, plan: JSON.parse(row.plan) as TradePlan, stopped: row.stopped === 1 });
+const toSignal = (row: Row): PastSignal => ({ ...row, plan: JSON.parse(row.plan) as TradePlan, stopped: row.stopped === 1, drained: row.drained === 1 });
 
 /** Kalau catatannya bermasalah, radar tetap harus jalan. */
 function attempt<T>(task: () => T, fallback: T): T {
@@ -47,15 +47,15 @@ export function saveBoardSignal({ plan, ...signal }: NewSignal) {
   }, undefined);
 }
 
-/** Mencatat harga terbaru dan target atau stop loss yang kena. */
-export function followBoardSignals(prices: ReadonlyMap<string, number>, now: number) {
+/** Mencatat harga terbaru, target atau stop loss yang kena, dan likuiditas yang hilang. */
+export function followBoardSignals(quotes: ReadonlyMap<string, Quote>, now: number) {
   attempt(() => {
-    const update = openDatabase().prepare("UPDATE board_signals SET last_price = ?, last_price_at = ?, targets_hit = ?, stopped = ?, settled = ? WHERE id = ?");
+    const update = openDatabase().prepare("UPDATE board_signals SET last_price = ?, last_price_at = ?, targets_hit = ?, stopped = ?, drained = ?, settled = ? WHERE id = ?");
     for (const signal of readFollowed(now)) {
-      const price = prices.get(signal.address);
-      if (!price) continue;
-      const next = advance(signal, price);
-      update.run(price, now, next.targetsHit, Number(next.stopped), Number(isSettled({ ...signal, ...next })), signal.id);
+      const quote = quotes.get(signal.address);
+      if (!quote) continue;
+      const next = advance(signal, quote);
+      update.run(quote.price, now, next.targetsHit, Number(next.stopped), Number(next.drained), Number(isSettled({ ...signal, ...next })), signal.id);
     }
   }, undefined);
 }
@@ -63,3 +63,7 @@ export function followBoardSignals(prices: ReadonlyMap<string, number>, now: num
 /** Sinyal terakhir yang pernah tampil di papan, dari yang terbaru. */
 export const recentBoardSignals = () =>
   attempt(() => (openDatabase().prepare(`SELECT ${COLUMNS} FROM board_signals ORDER BY signaled_at DESC LIMIT ?`).all(HISTORY_SIZE) as Row[]).map(toSignal), []);
+
+/** Koin yang likuiditasnya hilang setelah sinyalnya keluar. */
+export const drainedCoins = () =>
+  attempt(() => new Set(openDatabase().prepare("SELECT DISTINCT address FROM board_signals WHERE drained = 1").all().map(({ address }) => String(address))), new Set<string>());

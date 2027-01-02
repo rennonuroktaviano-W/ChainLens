@@ -57,3 +57,9 @@ export function formatDuration(ms: number) {
   if (days < 60) return `${days} hari`;
   return days < 730 ? `${Math.floor(days / 30)} bulan` : `${Math.floor(days / 365)} tahun`;
 }
+
+/** Market cap kalau ada, kalau tidak harganya. */
+export const formatAmount = (price: number, marketCap: number | null) => (marketCap === null ? formatPrice(price) : `MC ${formatUsd(marketCap)}`);
+
+/** Kelipatan harga, dibulatkan ke bawah supaya tidak melebih-lebihkan. */
+export const formatMultiple = (value: number) => `${(Math.floor(value * 10) / 10).toLocaleString("id-ID")}x`;

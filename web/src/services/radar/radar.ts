@@ -1,7 +1,8 @@
 import "server-only";
+import type { Quote } from "@/lib/past-signals";
 import { isFinished, needsRefresh, nextToInspect, REFRESH_MS } from "@/lib/radar-rules";
 import { checksOf, riskScore } from "@/lib/risk";
-import { EARLY_RULES } from "@/lib/signal";
+import { EARLY_RULES, RULES } from "@/lib/signal";
 import { followBoardSignals, followedSignals, openSignalOf, recentBoardSignals, saveBoardSignal } from "@/services/signal-log/board-signals";
 import { followPlans } from "@/services/signal-log/follow-plans";
 import { getPairsOfMany, getRecentProfiles, PAIRS_PER_REQUEST, type DexPair } from "@/services/solana/dexscreener";
@@ -86,10 +87,13 @@ function marketOf(pairs: DexPair[]): Market | null {
   const price = Number(main?.priceUsd);
   if (!price) return null;
   const sum = (pick: (pair: DexPair) => number | undefined) => pairs.reduce((total, pair) => total + (pick(pair) ?? 0), 0);
+  // Pool di kurva launchpad tidak punya angka likuiditas. Kalau ada, pool kecil lainnya tidak mewakili koinnya.
+  const liquidity = sum((pair) => pair.liquidity?.usd);
+  const isOnCurve = liquidity < RULES.exitLiquidityUsd && pairs.some((pair) => pair.liquidity?.usd === undefined);
   return {
     price,
     marketCap: main.marketCap ?? null,
-    liquidity: sum((pair) => pair.liquidity?.usd) || null,
+    liquidity: isOnCurve ? null : liquidity,
     change5m: main.priceChange?.m5 ?? null,
     volume5m: sum((pair) => pair.volume?.m5),
     buys5m: sum((pair) => pair.txns?.m5?.buys),
@@ -97,11 +101,12 @@ function marketOf(pairs: DexPair[]): Market | null {
   };
 }
 
-/** Begitu stop loss atau target pertamanya kena, harga masuknya sudah tidak berlaku untuk pembeli baru. */
-function closeEntry(coin: WatchedCoin, price: number) {
+/** Begitu stop loss atau target pertamanya kena, atau likuiditasnya hilang, sinyalnya tidak berlaku untuk pembeli baru. */
+function closeEntry(coin: WatchedCoin, { price, liquidity }: Quote) {
   if (!coin.entry) return;
+  const canExit = liquidity === null || liquidity >= RULES.exitLiquidityUsd;
   const { stop, targets } = coin.entry.plan;
-  if (price > stop.price && price < targets[0].price) return;
+  if (canExit && price > stop.price && price < targets[0].price) return;
   coin.entry = null;
   coin.signal = null;
 }
@@ -112,7 +117,7 @@ function applyMarket(coin: WatchedCoin, market: Market | null, now: number) {
   coin.market = market;
   if (!coin.candles.length && now - coin.bornAt > FIRST_PRICE_MS) coin.fromBirth = false;
   trackPrice(coin.candles, market.price, now);
-  closeEntry(coin, market.price);
+  closeEntry(coin, market);
   if (coin.signal) coin.signal = { ...coin.signal, ...market, marketCap: market.marketCap ?? coin.signal.marketCap, liquidity: market.liquidity ?? coin.signal.liquidity };
 }
 
@@ -131,7 +136,7 @@ async function sweepMarkets() {
     .map(({ address }) => address);
   const due = [...unwatched, ...watched].slice(0, MAX_REQUESTS_PER_SWEEP * PAIRS_PER_REQUEST);
   const batches = Array.from({ length: Math.ceil(due.length / PAIRS_PER_REQUEST) }, (_, i) => due.slice(i * PAIRS_PER_REQUEST, (i + 1) * PAIRS_PER_REQUEST));
-  const prices = new Map<string, number>();
+  const quotes = new Map<string, Quote>();
   await Promise.all(
     batches.map(async (batch) => {
       const found = await getPairsOfMany(batch);
@@ -140,14 +145,14 @@ async function sweepMarkets() {
       for (const address of batch) {
         const market = marketOf(found.get(address) ?? []);
         const coin = watchedCoins.get(address);
-        if (market) prices.set(address, market.price);
+        if (market) quotes.set(address, market);
         if (coin) applyMarket(coin, market, now);
       }
     }),
   );
   const now = Date.now();
-  followBoardSignals(prices, now);
-  followPlans(prices, now);
+  followBoardSignals(quotes, now);
+  followPlans(quotes, now);
 }
 
 /** Harga masuk yang berlaku untuk koin ini. Kalau belum ada, sinyalnya dicatat sebagai sinyal baru. */
@@ -162,8 +167,9 @@ function entryOf(coin: Coin, price: number, plan: TradePlan, now: number): Entry
 function signalOf(coin: Coin, watched: WatchedCoin, now: number): BoardSignal | null {
   const { kind, reason, plan } = coin.signal;
   if (kind !== "buy" || !plan || !coin.price) return null;
-  closeEntry(watched, coin.price);
-  followBoardSignals(new Map([[coin.address, coin.price]]), now);
+  const quote = { price: coin.price, liquidity: coin.liquidityUsd };
+  closeEntry(watched, quote);
+  followBoardSignals(new Map([[coin.address, quote]]), now);
   watched.entry ??= entryOf(coin, coin.price, plan, now);
   const near = coin.momentum.find(({ label }) => label === "5m");
   const { market } = watched;

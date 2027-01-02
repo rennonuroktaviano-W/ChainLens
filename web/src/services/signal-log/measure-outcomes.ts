@@ -2,6 +2,7 @@ import "server-only";
 import { getPairs } from "@/services/solana/dexscreener";
 import { getPriceAt } from "@/services/solana/geckoterminal";
 import { getPrices } from "@/services/solana/jupiter";
+import { drainedCoins } from "./board-signals";
 import { openDatabase } from "./database";
 
 /** Lewat dari ini harga sekarang sudah tidak mewakili, jadi diambil dari riwayat harga. */
@@ -33,14 +34,19 @@ export async function measureOutcomes(now: number) {
   const update = database.prepare("UPDATE outcomes SET price = ?, checked_at = ? WHERE signal_id = ? AND hours = ?");
   const save = (outcome: DueOutcome, price: number | null) => update.run(price, now, outcome.signalId, outcome.hours);
 
-  const onTime = due.filter(({ dueAt }) => now - dueAt <= MAX_LATE_MS);
+  // Harganya kadang masih tercatat padahal koinnya sudah tidak bisa dijual, jadi dihitung rugi total.
+  const drained = drainedCoins();
+  for (const outcome of due) if (drained.has(outcome.address)) save(outcome, 0);
+  const sellable = due.filter(({ address }) => !drained.has(address));
+
+  const onTime = sellable.filter(({ dueAt }) => now - dueAt <= MAX_LATE_MS);
   const prices = await getPrices([...new Set(onTime.map(({ address }) => address))]);
   for (const outcome of onTime) {
     const price = prices.get(outcome.address);
     if (price) save(outcome, price);
   }
 
-  const late = due.filter(({ dueAt }) => now - dueAt > MAX_LATE_MS).slice(0, HISTORY_PER_RUN);
+  const late = sellable.filter(({ dueAt }) => now - dueAt > MAX_LATE_MS).slice(0, HISTORY_PER_RUN);
   for (const outcome of late) {
     const price = await getPastPrice(outcome);
     if (price !== undefined) save(outcome, price);
