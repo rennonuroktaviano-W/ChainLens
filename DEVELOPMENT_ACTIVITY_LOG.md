@@ -38,3 +38,69 @@
 - Menyiapkan struktur awal monorepo ChainLens
 - Menambahkan aplikasi web Next.js
 - Menambahkan aplikasi mobile Flutter
+
+### Project: ChainLens
+**Modul/Halaman:** Konfigurasi aplikasi mobile
+
+**Ringkasan:** Menurunkan syarat versi Dart dan Flutter agar cocok dengan Flutter yang terpasang.
+
+#### Fixed
+- [x] Menurunkan syarat Dart di `flutter/pubspec.yaml` dari `^3.14.4` ke `^3.13.0` karena `flutter pub get` gagal di Dart 3.13.7.
+- [x] Memperbarui `flutter/pubspec.lock` sesuai syarat versi yang baru.
+- [x] Menyesuaikan versi Flutter di `README.md` serta versi Flutter dan Dart di `flutter/README.md`.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menurunkan syarat versi Dart dan Flutter pada aplikasi mobile
+
+---
+
+## 2 Januari 2027
+
+### Project: ChainLens
+**Modul/Halaman:** Struktur monorepo
+
+**Ringkasan:** Menghapus aplikasi mobile Flutter agar pengembangan fokus ke website Next.js.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- Tidak ada perubahan pada bagian ini.
+
+#### UI Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Logic Update
+- [x] Menghapus aplikasi mobile di folder `flutter/`.
+- [x] Menghapus struktur, kebutuhan, dan cara menjalankan mobile dari `README.md`.
+- [x] Menghapus dependency, environment, dan pemeriksaan mobile dari `docs/README.md`.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menghapus aplikasi mobile Flutter dan fokus ke website

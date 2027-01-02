@@ -9,17 +9,15 @@ Saat ini baru fondasi aplikasinya yang tersedia. Fitur analisis belum dibuat.
 ```text
 ChainLens/
 ├── web/        Aplikasi web (Next.js, TypeScript, Tailwind CSS)
-├── flutter/    Aplikasi mobile (Flutter, Dart) untuk Android dan iOS
 ├── docs/       Dokumentasi pengembangan
 └── DEVELOPMENT_ACTIVITY_LOG.md
 ```
 
-Dependency web dan mobile dikelola terpisah. Belum ada backend atau database.
+Belum ada backend atau database.
 
 ## Kebutuhan
 
 - Web: Node.js 20.9 atau lebih baru
-- Mobile: Flutter 3.47 atau lebih baru, ditambah Android SDK atau Xcode
 
 ## Menjalankan web
 
@@ -29,12 +27,4 @@ npm install
 npm run dev
 ```
 
-## Menjalankan mobile
-
-```bash
-cd flutter
-flutter pub get
-flutter run
-```
-
-Detail ada di [web/README.md](web/README.md), [flutter/README.md](flutter/README.md), dan [docs/README.md](docs/README.md).
+Detail ada di [web/README.md](web/README.md) dan [docs/README.md](docs/README.md).
