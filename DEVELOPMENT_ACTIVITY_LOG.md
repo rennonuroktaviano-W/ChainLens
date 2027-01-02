@@ -104,3 +104,43 @@
 
 **Commit terkait:**
 - Menghapus aplikasi mobile Flutter dan fokus ke website
+
+### Project: ChainLens
+**Modul/Halaman:** Halaman cek koin dan hasil analisis
+
+**Ringkasan:** Membuat halaman cek koin dan hasil analisis dengan tiga koin contoh. Data asli belum tersambung.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan halaman cek koin di `/terminal`.
+- [x] Menambahkan halaman hasil analisis di `/terminal/[koin]`.
+- [x] Menambahkan tiga koin contoh karangan dan daftar 12 pengecekan di `web/src/data/`.
+- [x] Menambahkan scene koin 3D dengan Three.js di `web/src/components/scene/`.
+- [x] Menambahkan tombol salin alamat koin.
+
+#### UI Update
+- [x] Mengganti warna dasar menjadi tema gelap dan font menjadi Archivo.
+- [x] Menambahkan cincin skor risiko yang tiap bagiannya bisa diklik.
+- [x] Menambahkan grafik harga, data pasar, pembagian holder, dan daftar pengecekan.
+- [x] Menambahkan animasi saat koin diperiksa dan saat hasil muncul.
+- [x] Menyesuaikan tampilan untuk desktop dan HP.
+- [x] Mematikan animasi untuk pengguna yang memilih gerakan minimal di perangkatnya.
+
+#### Logic Update
+- [x] Menambahkan perhitungan skor risiko 0 sampai 100 dari poin 12 pengecekan.
+- [x] Menambahkan pencarian koin contoh dari alamat, ticker, atau nama.
+- [x] Menghapus `app-shell.tsx` yang sudah tidak dipakai.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan halaman cek koin dan hasil analisis

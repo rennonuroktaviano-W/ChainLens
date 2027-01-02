@@ -4,7 +4,7 @@
 
 | Aplikasi | Dependency |
 | --- | --- |
-| Web | Next.js, React, TypeScript, Tailwind CSS, ESLint |
+| Web | Next.js, React, TypeScript, Tailwind CSS, Three.js, ESLint |
 
 ## Environment
 
