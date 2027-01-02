@@ -28,18 +28,17 @@ function groupCandles(candles: Candle[], { minutes, count }: Timeframe): Candle[
 const percent = (value: number) => `${value.toFixed(3)}%`;
 
 export function PriceChart({ coin }: { coin: Coin }) {
-  if (coin.chart) return <Chart chart={coin.chart} price={coin.price} checkedAt={coin.checkedAt} />;
+  if (coin.chart) return <Chart chart={coin.chart} checkedAt={coin.checkedAt} />;
   return (
-    <Panel title="Harga" className="flex-[999_1_560px]">
-      {coin.price !== null && <p className="text-[22px] font-bold">{formatPrice(coin.price)}</p>}
-      <p className="text-muted">Grafiknya belum tersedia di GeckoTerminal. Coba cek lagi beberapa saat lagi.</p>
+    <Panel title="Harga">
+      <p className="text-muted">Grafiknya belum tersedia di GeckoTerminal. Halaman ini mencoba lagi otomatis.</p>
     </Panel>
   );
 }
 
-type ChartProps = { chart: NonNullable<Coin["chart"]>; price: number | null; checkedAt: number };
+type ChartProps = { chart: NonNullable<Coin["chart"]>; checkedAt: number };
 
-function Chart({ chart: { candles, timeframes }, price, checkedAt }: ChartProps) {
+function Chart({ chart: { candles, timeframes }, checkedAt }: ChartProps) {
   const [active, setActive] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
 
@@ -55,10 +54,9 @@ function Chart({ chart: { candles, timeframes }, price, checkedAt }: ChartProps)
   const delay = (i: number): CSSProperties => ({ animationDelay: `${(i / shown.length) * 500}ms` });
 
   return (
-    <section className="min-w-0 flex-[999_1_560px] rounded-[10px] bg-panel px-6 py-5">
+    <section className="min-w-0 rounded-[10px] bg-panel px-6 py-5 max-sm:px-4">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <h2 className="text-lg font-semibold">Harga</h2>
-        <span className="text-[22px] font-bold">{formatPrice(price ?? current.close)}</span>
         <div className="ml-auto flex gap-1">
           {timeframes.map((timeframe, i) => (
             <button

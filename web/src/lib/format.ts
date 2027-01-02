@@ -36,6 +36,17 @@ export function formatPercent(value: number) {
   return `${number(value, value < 10 ? 1 : 0)}%`;
 }
 
+/** Jam dalam WIB, misalnya "14.05 WIB". */
+export const formatClock = (time: number) =>
+  `${new Date(time).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })} WIB`;
+
+/** Tanggal dan jam dalam WIB, misalnya "2 Jan, 14.05". */
+export const formatDateTime = (time: number) =>
+  new Date(time).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
+
+/** Jarak waktu yang masih menghitung detik, untuk data yang berjalan langsung. */
+export const formatAge = (ms: number) => (ms < 60_000 ? `${Math.max(0, Math.floor(ms / 1_000))} detik` : formatDuration(ms));
+
 export function formatDuration(ms: number) {
   const minutes = Math.max(0, Math.floor(ms / 60_000));
   if (minutes < 1) return "kurang dari semenit";

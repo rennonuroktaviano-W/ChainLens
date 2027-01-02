@@ -67,7 +67,6 @@ export function LandingPage() {
   }, []);
 
   const { scene, reduced } = useCoinScene(canvas, {
-    mode: "story",
     onFrame: paint,
     onReady: (ready) => {
       setFlat(!ready);

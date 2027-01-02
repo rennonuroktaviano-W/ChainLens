@@ -5,9 +5,6 @@ import { createAmbience, createCandles, createLens, createPadlock, createWallets
 import { addStudio, disposeTree } from "./studio";
 import { DIVE_MS } from "./timing";
 
-/** story: landing page yang ikut scroll. home: di samping kolom alamat. scan: saat koin diperiksa. */
-export type SceneMode = "story" | "home" | "scan";
-
 export type SceneFrame = {
   stage: number;
   /** Titik tengah koin di layar, dalam piksel. */
@@ -19,7 +16,6 @@ export type SceneFrame = {
 };
 
 export type SceneOptions = {
-  mode: SceneMode;
   /** Tanpa gerakan sendiri, untuk pengguna yang mematikan animasi. */
   still: boolean;
   onFrame?: (frame: SceneFrame) => void;
@@ -27,7 +23,6 @@ export type SceneOptions = {
 
 export type CoinScene = {
   setStage: (stage: number) => void;
-  setMode: (mode: SceneMode) => void;
   /** Posisi pointer, -1 sampai 1 dari tengah layar. */
   setPointer: (x: number, y: number) => void;
   /** Kamera masuk ke dalam koin. */
@@ -62,7 +57,6 @@ export function createCoinScene(canvas: HTMLCanvasElement, options: SceneOptions
   const ambience = createAmbience();
   scene.add(coin.group, lens, padlock.group, wallets.group, candles.group, ambience.group);
 
-  let mode = options.mode;
   let stage = 0;
   let targetStage = 0;
   let width = 0;
@@ -74,7 +68,6 @@ export function createCoinScene(canvas: HTMLCanvasElement, options: SceneOptions
   let request = 0;
   let visible = true;
   let disposed = false;
-  let scanStart = 0;
   let diveStart = 0;
   const startedAt = performance.now();
   const point = new THREE.Vector3();
@@ -104,52 +97,31 @@ export function createCoinScene(canvas: HTMLCanvasElement, options: SceneOptions
 
   function placeCoin(q: number, time: number, { portrait, side, size, lift }: ReturnType<typeof layout>) {
     const { group } = coin;
-    if (mode === "story") {
-      group.position.set(
-        keyframe(q, [0, side, -side, 0, 0, 0, side]),
-        keyframe(q, [portrait ? 0.95 : 0.62, lift, lift, 0, 0, 0, lift]),
-        keyframe(q, [0, 0, 0, -8, -8, -8, 0]),
-      );
-      group.scale.setScalar(
-        keyframe(q, [portrait ? size * 0.95 : 0.98, 1.12 * size, 0.78 * size, 2.5, 2.7, 2.5, 1.12 * size]),
-      );
-      const sway = Math.sin(time * 0.7) * 0.22 * (1 - smoothstep(q, 5.3, 6));
-      group.rotation.set(
-        keyframe(q, [0.05, 0, -0.6, 0.2, -0.2, 0.2, 0]) - leanY * 0.12,
-        keyframe(q, [-0.1, -0.3, 0.45, 0.3, -0.3, 0.3, 0]) + sway + leanX * 0.2,
-        -keyframe(q, [0, 0, 0, 0.9, 1.8, 2.7, Math.PI * 2]),
-      );
-      return;
-    }
-    const sway = Math.sin(time * 0.7) * 0.3 + leanX * 0.25;
-    if (mode === "scan") {
-      group.position.set(0, 0.9, 0);
-      group.scale.setScalar(portrait ? 0.68 : 0.85);
-      group.rotation.set(-leanY * 0.15, sway, 0);
-    } else {
-      group.position.set(portrait ? 0 : side * 1.25, portrait ? 2.2 : 0.1, 0);
-      group.scale.setScalar(portrait ? 0.42 : 1.02);
-      group.rotation.set(-leanY * 0.15, sway - 0.15, 0);
-    }
+    group.position.set(
+      keyframe(q, [0, side, -side, 0, 0, 0, side]),
+      keyframe(q, [portrait ? 0.95 : 0.62, lift, lift, 0, 0, 0, lift]),
+      keyframe(q, [0, 0, 0, -8, -8, -8, 0]),
+    );
+    group.scale.setScalar(
+      keyframe(q, [portrait ? size * 0.95 : 0.98, 1.12 * size, 0.78 * size, 2.5, 2.7, 2.5, 1.12 * size]),
+    );
+    const sway = Math.sin(time * 0.7) * 0.22 * (1 - smoothstep(q, 5.3, 6));
+    group.rotation.set(
+      keyframe(q, [0.05, 0, -0.6, 0.2, -0.2, 0.2, 0]) - leanY * 0.12,
+      keyframe(q, [-0.1, -0.3, 0.45, 0.3, -0.3, 0.3, 0]) + sway + leanX * 0.2,
+      -keyframe(q, [0, 0, 0, 0.9, 1.8, 2.7, Math.PI * 2]),
+    );
   }
 
-  function placeLens(q: number, time: number, now: number) {
+  function placeLens(q: number, time: number) {
     const { x, y } = coin.group.position;
     const size = coin.group.scale.x;
     const leaving = smoothstep(q, 1.45, 1.95);
-    let lensX: number;
-    let lensY: number;
-    if (mode === "scan") {
-      const angle = ((now - scanStart) / 1000) * 3.2;
-      lensX = x + Math.cos(angle) * 1.15;
-      lensY = y + Math.sin(angle) * 0.85;
-    } else {
-      const sweep = smoothstep(q, 0.3, 0.9) * (1 - leaving);
-      lensX = x + (0.95 + Math.sin(time * 0.6) * 0.5) * size + leanX * 1.1;
-      lensY = y - (0.6 + Math.cos(time * 0.8) * 0.35) * size + leanY * 0.8;
-      lensX = mix(lensX, x + Math.sin(time * 0.9 + q * 3) * 1.05 * size, sweep);
-      lensY = mix(lensY, y + Math.cos(time * 0.63) * 0.55 * size, sweep);
-    }
+    const sweep = smoothstep(q, 0.3, 0.9) * (1 - leaving);
+    const restX = x + (0.95 + Math.sin(time * 0.6) * 0.5) * size + leanX * 1.1;
+    const restY = y - (0.6 + Math.cos(time * 0.8) * 0.35) * size + leanY * 0.8;
+    const lensX = mix(restX, x + Math.sin(time * 0.9 + q * 3) * 1.05 * size, sweep);
+    const lensY = mix(restY, y + Math.cos(time * 0.63) * 0.55 * size, sweep);
     // Lensa lebih dekat ke kamera, jadi posisinya dikecilkan supaya tetap pas di atas koin.
     const nearer = 0.82;
     lens.position.set(lensX * nearer + leaving * 7, lensY * nearer + leaving * 3, 2.5);
@@ -189,7 +161,7 @@ export function createCoinScene(canvas: HTMLCanvasElement, options: SceneOptions
     stage = still ? targetStage : mix(stage, targetStage, 0.09);
     leanX = mix(leanX, pointerX, 0.06);
     leanY = mix(leanY, pointerY, 0.06);
-    const q = mode === "story" ? stage : 0;
+    const q = stage;
     const view = layout();
     const ring = smoothstep(q, 5.2, 5.9);
 
@@ -202,12 +174,12 @@ export function createCoinScene(canvas: HTMLCanvasElement, options: SceneOptions
       time,
       still,
     });
-    placeLens(q, time, now);
+    placeLens(q, time);
     placeCamera(now);
     updateLensArea();
 
     [padlock, wallets, candles].forEach((prop, i) => {
-      const offset = mode === "story" ? q - (i + 3) : 9;
+      const offset = q - (i + 3);
       const presence = smoothstep(1 - Math.abs(offset), 0.18, 0.72);
       prop.group.visible = presence > 0.002;
       if (!prop.group.visible) return;
@@ -254,11 +226,6 @@ export function createCoinScene(canvas: HTMLCanvasElement, options: SceneOptions
   return {
     setStage(next) {
       targetStage = next;
-      wake();
-    },
-    setMode(next) {
-      mode = next;
-      scanStart = performance.now();
       wake();
     },
     setPointer(x, y) {

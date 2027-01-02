@@ -2,23 +2,22 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import type { CoinScene, SceneFrame, SceneMode } from "./coin-scene";
+import type { CoinScene, SceneFrame } from "./coin-scene";
 
 type Options = {
-  mode: SceneMode;
   onFrame?: (frame: SceneFrame) => void;
   /** Dipanggil sekali saat scene siap, atau dengan null kalau WebGL tidak tersedia. */
   onReady?: (scene: CoinScene | null) => void;
 };
 
 /** Memasang scene 3D di canvas. Three.js baru diunduh saat komponen ini tampil. */
-export function useCoinScene(canvas: RefObject<HTMLCanvasElement | null>, { mode, onFrame, onReady }: Options) {
+export function useCoinScene(canvas: RefObject<HTMLCanvasElement | null>, { onFrame, onReady }: Options) {
   const reduced = useReducedMotion();
   const scene = useRef<CoinScene | null>(null);
-  const latest = useRef({ mode, onFrame, onReady });
+  const latest = useRef({ onFrame, onReady });
 
   useEffect(() => {
-    latest.current = { mode, onFrame, onReady };
+    latest.current = { onFrame, onReady };
   });
 
   useEffect(() => {
@@ -27,7 +26,6 @@ export function useCoinScene(canvas: RefObject<HTMLCanvasElement | null>, { mode
       .then(({ createCoinScene }) => {
         if (cancelled || !canvas.current) return;
         scene.current = createCoinScene(canvas.current, {
-          mode: latest.current.mode,
           still: reduced,
           onFrame: (frame) => latest.current.onFrame?.(frame),
         });
@@ -47,8 +45,6 @@ export function useCoinScene(canvas: RefObject<HTMLCanvasElement | null>, { mode
       scene.current = null;
     };
   }, [canvas, reduced]);
-
-  useEffect(() => scene.current?.setMode(mode), [mode]);
 
   return { scene, reduced };
 }

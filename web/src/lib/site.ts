@@ -1,4 +1,4 @@
 export const site = {
   name: "ChainLens",
-  description: "Terminal pribadi untuk menganalisis memecoin DEX tahap awal.",
+  description: "Platform sinyal untuk memecoin Solana: layak beli, tunggu dulu, telat, atau bahaya.",
 } as const;

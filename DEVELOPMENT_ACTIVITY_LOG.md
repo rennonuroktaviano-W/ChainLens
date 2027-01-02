@@ -246,3 +246,135 @@
 
 **Commit terkait:**
 - Mengganti koin contoh dengan data asli Solana
+
+### Project: ChainLens
+**Modul/Halaman:** Papan sinyal dan halaman hasil analisis
+
+**Ringkasan:** Mengubah terminal jadi platform sinyal yang memberi tanda layak beli, tunggu dulu, telat, atau bahaya untuk tiap koin.
+
+#### Fixed
+- [x] Menyimpan grafik harga 3 menit supaya tidak kosong karena batas permintaan GeckoTerminal.
+- [x] Menyamakan angka likuiditas dan volume 24 jam di semua bagian.
+
+#### Add
+- [x] Menambahkan papan sinyal untuk 12 koin muda yang paling ramai di `/terminal`, lengkap dengan alasan dan saringan sinyal.
+- [x] Menambahkan panel sinyal dengan 12 syarat layak beli dan harga batalnya.
+- [x] Menambahkan tabel pergerakan 5 menit, 1 jam, 6 jam, dan 24 jam.
+
+#### UI Update
+- [x] Memindahkan kolom cek koin ke bagian atas semua halaman terminal.
+- [x] Menyusun ulang halaman hasil analisis: identitas koin, grafik, dan sinyal di bagian atas.
+- [x] Menghapus koin 3D dari halaman terminal. Landing page tetap memakainya.
+
+#### Logic Update
+- [x] Menambahkan aturan sinyal di `web/src/lib/signal.ts`.
+- [x] Mencegah sinyal layak beli keluar kalau grafik harga atau data keamanannya kosong.
+
+#### Backend Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Database Update
+- Tidak ada perubahan pada bagian ini.
+
+#### Integration Update
+- [x] Mengambil pergerakan harga dan volume dari Jupiter, dengan DexScreener sebagai cadangan.
+
+**Commit terkait:**
+- Menambahkan papan sinyal realtime dan catatan akurasi
+
+### Project: ChainLens
+**Modul/Halaman:** Halaman akurasi sinyal
+
+**Ringkasan:** Mencatat tiap sinyal dan mengukur harganya sesudah 1, 6, dan 24 jam supaya akurasinya kelihatan.
+
+#### Fixed
+- Tidak ada perubahan pada bagian ini.
+
+#### Add
+- [x] Menambahkan halaman `/terminal/akurasi` dengan persentase benar tiap sinyal dan daftar 50 sinyal terakhir.
+- [x] Menambahkan pencatat sinyal yang jalan tiap 5 menit selama server hidup.
+
+#### UI Update
+- [x] Menambahkan menu Papan dan Akurasi di bagian atas halaman terminal.
+
+#### Logic Update
+- [x] Mencatat sinyal yang sama untuk koin yang sama sekali saja per 24 jam.
+- [x] Menambahkan persen naik semua koin sebagai pembanding sinyal layak beli.
+- [x] Menampilkan jumlah koin yang harganya hilang, tidak dibuang diam-diam.
+
+#### Backend Update
+- [x] Menjalankan pengukur hasil sinyal dari `src/instrumentation.ts`.
+
+#### Database Update
+- [x] Menambahkan SQLite lokal di `web/.data/signals.db` dengan tabel `signals` dan `outcomes`.
+
+#### Integration Update
+- [x] Mengambil harga banyak koin sekaligus dari Jupiter dan harga masa lalu dari GeckoTerminal.
+
+**Commit terkait:**
+- Menambahkan papan sinyal realtime dan catatan akurasi
+
+### Project: ChainLens
+**Modul/Halaman:** Papan sinyal realtime
+
+**Ringkasan:** Memantau koin baru Solana secara langsung dan menampilkan yang layak beli saja, lengkap dengan stop loss, target untung, dan medsosnya.
+
+#### Fixed
+- [x] Memperbaiki koin susulan yang dibuang sebelum harganya sempat diambil.
+
+#### Add
+- [x] Menambahkan radar koin baru dari pump.fun dan launchpad lain.
+- [x] Menambahkan daftar koin yang baru masuk.
+- [x] Menambahkan stop loss, TP 1, dan TP 2 dalam persen, market cap, dan harga.
+- [x] Menambahkan tautan website, X, Telegram, dan DexScreener.
+
+#### UI Update
+- [x] Mengganti tabel papan dengan kartu sinyal yang berisi atribut koin.
+- [x] Menambahkan hasil TP 1 atau stop loss duluan di halaman akurasi.
+
+#### Logic Update
+- [x] Menambahkan aturan khusus untuk koin di bawah 6 jam.
+- [x] Menolak tautan yang bukan https atau domainnya tidak sesuai.
+- [x] Menaikkan versi aturan sinyal ke 2, jadi akurasinya dihitung dari awal.
+
+#### Backend Update
+- [x] Menambahkan `/api/papan` yang mengirim isi papan ke browser secara langsung.
+
+#### Database Update
+- [x] Menambahkan tabel `plans` untuk stop loss dan target sinyal beli.
+
+#### Integration Update
+- [x] Menambahkan WebSocket PumpPortal dan harga banyak koin sekaligus dari DexScreener.
+
+**Commit terkait:**
+- Menambahkan papan sinyal realtime dan catatan akurasi
+
+### Project: ChainLens
+**Modul/Halaman:** Sinyal sebelumnya di papan
+
+**Ringkasan:** Menyimpan sinyal yang sudah hilang dari papan supaya stop loss, TP, dan hasilnya tetap bisa dilihat.
+
+#### Fixed
+- [x] Memperbaiki market cap stop loss dan TP yang tidak cocok dengan persennya.
+
+#### Add
+- [x] Menambahkan bagian "Sinyal sebelumnya" berisi 30 sinyal terakhir.
+
+#### UI Update
+- [x] Menampilkan harga masuk, stop loss, TP 1, TP 2, harga terakhir, dan status tiap sinyal lama.
+
+#### Logic Update
+- [x] Mengikuti harga sinyal tiap 5 detik sampai kena stop loss, kena TP terakhir, atau lewat 24 jam.
+- [x] Mempertahankan harga masuk sinyal yang masih berjalan setelah server dinyalakan ulang.
+
+#### Backend Update
+- [x] Menambahkan sinyal sebelumnya ke data yang dikirim `/api/papan`.
+
+#### Database Update
+- [x] Menambahkan tabel `board_signals`.
+
+#### Integration Update
+- Tidak ada perubahan pada bagian ini.
+
+**Commit terkait:**
+- Menambahkan papan sinyal realtime dan catatan akurasi

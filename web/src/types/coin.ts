@@ -39,10 +39,57 @@ export type Timeframe = { label: string; minutes: number; /** Jumlah candle pali
 /** Porsi dalam persen dari seluruh koin. */
 export type Supply = { dev: number; insider: number; otherTop: number; pool: number; locked: number; rest: number };
 
+/** Pergerakan dalam satu rentang waktu. Nilainya `null` kalau datanya tidak tersedia. */
+export type MomentumWindow = {
+  label: "5m" | "1j" | "6j" | "24j";
+  /** Perubahan harga dalam persen. */
+  change: number | null;
+  /** Dalam dolar. */
+  volume: number | null;
+  /** Porsi pembelian dari seluruh transaksi, dalam persen. */
+  buyShare: number | null;
+};
+
+export type Momentum = MomentumWindow[];
+
+export type SignalKind = "buy" | "wait" | "late" | "danger";
+
+/** `passed` bernilai `null` kalau datanya tidak tersedia. */
+export type SignalCondition = { label: string; value: string; passed: boolean | null };
+
+/** `change` dalam persen dari harga masuk. */
+export type PlanLevel = { price: number; change: number; marketCap: number | null };
+
+/** Patokan keluar dari posisi, dihitung dari aturan tetap. */
+export type TradePlan = { stop: PlanLevel; targets: PlanLevel[] };
+
+export type Signal = {
+  kind: SignalKind;
+  reason: string;
+  /** Syarat sinyal beli dan hasilnya. */
+  conditions: SignalCondition[];
+  /** Cuma ada di sinyal beli. */
+  plan: TradePlan | null;
+};
+
+/** Tautan yang dicantumkan pembuat koin. Isinya tidak diperiksa. */
+export type CoinLink = { kind: "website" | "x" | "telegram"; url: string };
+
 export type Coin = {
   address: string;
   name: string;
   ticker: string;
+  icon: string | null;
+  signal: Signal;
+  momentum: Momentum;
+  liquidityUsd: number | null;
+  marketCapUsd: number | null;
+  holderCount: number | null;
+  links: CoinLink[];
+  /** Tempat rilisnya, misalnya "pump.fun, sudah lulus". */
+  origin: string | null;
+  /** Waktu rilis dalam milidetik Unix. */
+  bornAt: number | null;
   price: number | null;
   checks: Record<CheckId, CheckResult>;
   market: { label: string; value: string }[];
@@ -59,12 +106,3 @@ export type ScanResult =
   | { status: "pool"; address: string }
   | { status: "not-token" }
   | { status: "unavailable" };
-
-export type TrendingCoin = {
-  address: string;
-  name: string;
-  ticker: string;
-  age: string | null;
-  liquidity: string;
-  marketCap: string;
-};

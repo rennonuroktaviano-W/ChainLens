@@ -5,6 +5,15 @@ const BASE_URL = "https://lite-api.jup.ag";
 export const SOL = "So11111111111111111111111111111111111111112";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
+export type JupiterStats = {
+  priceChange?: number;
+  buyVolume?: number;
+  sellVolume?: number;
+  numBuys?: number;
+  numSells?: number;
+  numTraders?: number;
+};
+
 export type JupiterToken = {
   id: string;
   name: string;
@@ -20,14 +29,15 @@ export type JupiterToken = {
   createdAt?: string;
   firstPool?: { createdAt?: string };
   audit?: { devMints?: number };
-  stats24h?: {
-    priceChange?: number;
-    buyVolume?: number;
-    sellVolume?: number;
-    numBuys?: number;
-    numSells?: number;
-    numTraders?: number;
-  };
+  icon?: string;
+  launchpad?: string;
+  graduatedAt?: string;
+  /** Persen menuju lulus dari kurva launchpad. */
+  bondingCurve?: number;
+  stats5m?: JupiterStats;
+  stats1h?: JupiterStats;
+  stats6h?: JupiterStats;
+  stats24h?: JupiterStats;
 };
 
 /** `null` berarti Jupiter tidak kenal koinnya, `undefined` berarti Jupiter gagal dihubungi. */
@@ -37,9 +47,31 @@ export async function getJupiterToken(mint: string): Promise<JupiterToken | null
   return (response.data as JupiterToken[]).find(({ id }) => id === mint) ?? null;
 }
 
-export async function getTrendingTokens(limit: number): Promise<JupiterToken[]> {
-  const response = await fetchJson(`${BASE_URL}/tokens/v2/toptrending/1h?limit=${limit}`);
-  return response.ok && Array.isArray(response.data) ? (response.data as JupiterToken[]).slice(0, limit) : [];
+/** Koin yang pool pertamanya baru dibuat, dari semua launchpad. */
+export const getNewestTokens = () => getTokenList("recent");
+
+/** Koin yang paling banyak ditransaksikan sejam terakhir. */
+export const getBusiestTokens = () => getTokenList("toptraded/1h?limit=100");
+
+async function getTokenList(path: string): Promise<JupiterToken[]> {
+  const response = await fetchJson(`${BASE_URL}/tokens/v2/${path}`);
+  return response.ok && Array.isArray(response.data) ? (response.data as JupiterToken[]) : [];
+}
+
+const PRICES_PER_REQUEST = 50;
+
+/** Harga sekarang untuk banyak koin sekaligus. Koin yang harganya tidak ada tidak ikut dikembalikan. */
+export async function getPrices(mints: string[]): Promise<Map<string, number>> {
+  const prices = new Map<string, number>();
+  for (let start = 0; start < mints.length; start += PRICES_PER_REQUEST) {
+    const ids = mints.slice(start, start + PRICES_PER_REQUEST).join(",");
+    const response = await fetchJson(`${BASE_URL}/price/v3?ids=${ids}`);
+    if (!response.ok || !response.data) continue;
+    for (const [mint, entry] of Object.entries(response.data as Record<string, { usdPrice?: number } | null>)) {
+      if (entry?.usdPrice) prices.set(mint, entry.usdPrice);
+    }
+  }
+  return prices;
 }
 
 export type SellQuote = { status: "ok"; priceImpact: number } | { status: "thin" } | { status: "no-route" } | { status: "unavailable" };

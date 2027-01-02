@@ -1,15 +1,12 @@
-/** Pengganti sementara CoinReport. Ukurannya disamakan supaya halaman tidak bergeser saat hasil muncul. */
+/** Pengganti sementara CoinReport. Susunannya disamakan supaya halaman tidak bergeser saat hasil muncul. */
 export function CoinReportSkeleton() {
   return (
-    <div role="status" className="flex flex-wrap gap-x-12 gap-y-6 rounded-[10px] bg-panel p-7 max-sm:p-5">
-      <span className="sr-only">Memuat hasil analisis</span>
-      <svg viewBox="0 0 400 400" aria-hidden="true" className="mx-auto block max-w-100 min-w-0 flex-[1_1_300px] self-start">
-        <circle cx="200" cy="200" r="168" fill="none" strokeWidth="34" className="stroke-line" />
-      </svg>
-      <div aria-hidden="true" className="flex min-w-0 flex-[999_1_420px] flex-col gap-4.5 max-sm:basis-full">
-        <div className="h-9 w-56 max-w-full rounded bg-line" />
-        <div className="h-18 max-w-[62ch] rounded bg-line" />
-        <div className="h-55 rounded bg-line" />
+    <div role="status" className="flex flex-col gap-4">
+      <p className="text-soft">Mengecek kontrak, holder, dan harga koinnya…</p>
+      <div aria-hidden="true" className="h-36 rounded-[10px] bg-panel" />
+      <div aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_400px] gap-4 max-lg:grid-cols-1">
+        <div className="h-[560px] rounded-[10px] bg-panel" />
+        <div className="h-[560px] rounded-[10px] bg-panel max-lg:-order-1" />
       </div>
     </div>
   );

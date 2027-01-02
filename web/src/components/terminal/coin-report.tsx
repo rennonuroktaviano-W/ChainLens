@@ -1,21 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { shortenAddress } from "@/lib/address";
+import { useAutoRefresh } from "@/hooks/use-auto-refresh";
 import { CRITICAL_SCORE, checksOf, riskScore, summarize, verdictOf } from "@/lib/risk";
-import type { CheckId, Coin } from "@/types/coin";
+import type { CheckId, Coin, Verdict } from "@/types/coin";
 import { CheckList } from "./check-list";
-import { CopyAddress } from "./copy-address";
+import { CoinHeader } from "./coin-header";
 import { HoldersPanel } from "./holders-panel";
-import { Panel } from "./panel";
+import { MomentumPanel } from "./momentum-panel";
 import { PriceChart } from "./price-chart";
 import { RiskRing } from "./risk-ring";
+import { SignalPanel } from "./signal-panel";
 import { STATUS_FILL } from "./status-style";
 
+const REFRESH_MS = 60_000;
+
 export function CoinReport({ coin }: { coin: Coin }) {
-  const checks = checksOf(coin);
+  const checks = checksOf(coin.checks);
   const score = riskScore(checks);
-  const verdict = verdictOf(checks);
+  const isDanger = coin.signal.kind === "danger";
+  const verdict: Verdict = isDanger ? { label: "Bahaya", status: "bad" } : verdictOf(checks);
   const biggest = checks
     .flatMap((check) => (check.points ? [{ ...check, points: check.points }] : []))
     .sort((a, b) => b.points - a.points)
@@ -23,22 +27,33 @@ export function CoinReport({ coin }: { coin: Coin }) {
   const [selectedId, setSelectedId] = useState<CheckId>((biggest[0] ?? checks[0]).id);
   const selected = checks.find((check) => check.id === selectedId) ?? checks[0];
 
+  useAutoRefresh(REFRESH_MS);
+
   return (
     <>
-      <section className="flex animate-rise flex-wrap gap-x-12 gap-y-6 rounded-[10px] bg-panel p-7 max-sm:p-5">
+      <CoinHeader coin={coin} />
+      <div className="grid grid-cols-[minmax(0,1fr)_400px] items-start gap-4 max-lg:grid-cols-1">
+        <div className="lg:col-start-2 lg:row-start-1">
+          <SignalPanel signal={coin.signal} price={coin.price} marketCap={coin.marketCapUsd} checkedAt={coin.checkedAt} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+          <PriceChart coin={coin} />
+          <MomentumPanel momentum={coin.momentum} />
+        </div>
+      </div>
+
+      <section className="flex flex-wrap gap-x-12 gap-y-6 rounded-[10px] bg-panel p-7 max-sm:p-5">
         <RiskRing checks={checks} score={score} verdict={verdict} selected={selected.id} onSelect={setSelectedId} />
         <div className="flex min-w-0 flex-[999_1_420px] flex-col gap-4.5 max-sm:basis-full">
           <div>
-            <h1 className="break-words text-[34px] leading-[1.1] font-bold tracking-tight">{coin.name}</h1>
-            <div className="flex flex-wrap items-center gap-x-3.5 text-muted">
-              <span>{coin.ticker}</span>
-              <span className="font-mono text-sm">{shortenAddress(coin.address)}</span>
-              <CopyAddress address={coin.address} />
-            </div>
-            <p className="mt-1.5 max-w-[62ch] text-lg">{summarize(checks)}</p>
+            <h2 className="text-lg font-semibold">Risiko</h2>
+            <p className="mt-1 max-w-[62ch] text-base">{summarize(checks)}</p>
+            {isDanger && score < CRITICAL_SCORE && (
+              <p className="mt-1 max-w-[62ch] text-muted">Skor {score} itu jumlah dari semua pengecekan. Satu tanda parah saja sudah cukup untuk sinyal bahaya.</p>
+            )}
           </div>
           <div>
-            <h2 className="mb-1.5 text-base font-semibold">Penyumbang risiko terbesar</h2>
+            <h3 className="mb-1.5 text-base font-semibold">Penyumbang risiko terbesar</h3>
             {biggest.map((check) => (
               <button
                 key={check.id}
@@ -75,26 +90,12 @@ export function CoinReport({ coin }: { coin: Coin }) {
         </div>
       </section>
 
-      <div className="flex animate-rise flex-wrap gap-4 [animation-delay:80ms]">
-        <PriceChart coin={coin} />
-        <Panel title="Pasar" className="flex-[1_1_300px]">
-          <dl>
-            {coin.market.map(({ label, value }) => (
-              <div key={label} className="flex justify-between gap-4 border-b border-line py-2.5 last:border-0">
-                <dt className="text-muted">{label}</dt>
-                <dd className="text-right font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Panel>
-      </div>
-
-      <div className="flex animate-rise flex-wrap gap-4 [animation-delay:160ms]">
+      <div className="flex flex-wrap gap-4">
         <HoldersPanel coin={coin} />
         <CheckList checks={checks} selected={selected.id} onSelect={setSelectedId} />
       </div>
       <p className="text-[13px] text-muted">
-        Skor rendah artinya tanda bahayanya sedikit, bukan berarti harganya bakal naik. Data dari blockchain Solana, RugCheck,
+        Sinyal dihitung dari aturan tetap dan bukan jaminan untung. Data dari blockchain Solana, RugCheck,
         DexScreener, Jupiter, dan GeckoTerminal.
       </p>
     </>

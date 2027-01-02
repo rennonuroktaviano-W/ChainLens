@@ -1,5 +1,5 @@
 import { CHECKS } from "@/data/checks";
-import type { Check, CheckStatus, Coin, Verdict } from "@/types/coin";
+import type { Check, CheckId, CheckResult, CheckStatus, Verdict } from "@/types/coin";
 
 export const STATUS_LABEL: Record<CheckStatus, string> = { ok: "Aman", warn: "Waspada", bad: "Bahaya", unknown: "Tidak ada data" };
 
@@ -16,9 +16,9 @@ export function statusOf(points: number | null, max: number): CheckStatus {
   return ratio < 0.7 ? "warn" : "bad";
 }
 
-export function checksOf(coin: Coin): Check[] {
+export function checksOf(results: Record<CheckId, CheckResult>): Check[] {
   return CHECKS.map((definition) => {
-    const result = coin.checks[definition.id];
+    const result = results[definition.id];
     return { ...definition, ...result, status: result.critical ? "bad" : statusOf(result.points, definition.max) };
   });
 }

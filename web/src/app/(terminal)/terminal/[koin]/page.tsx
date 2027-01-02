@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CoinReport } from "@/components/terminal/coin-report";
 import { CoinReportSkeleton } from "@/components/terminal/coin-report-skeleton";
-import { CoinToolbar } from "@/components/terminal/coin-toolbar";
 import { ScanProblem } from "@/components/terminal/scan-problem";
 import { isScannable, shortenAddress } from "@/lib/address";
 import { scanCoin } from "@/services/solana/scan-coin";
@@ -29,8 +29,10 @@ async function Report({ params }: Pick<Props, "params">) {
 // params dibaca di dalam Suspense supaya bagian atas halaman langsung tampil selagi koinnya dicek.
 export default function CoinPage({ params }: Props) {
   return (
-    <main className="mx-auto flex max-w-[1440px] flex-col gap-4 px-6 pt-1 pb-10">
-      <CoinToolbar />
+    <main className="mx-auto flex max-w-[1600px] flex-col gap-4 px-6 pt-2 pb-12 max-sm:px-4">
+      <Link href="/terminal" className="inline-flex min-h-11 items-center self-start text-soft underline-offset-3 hover:underline">
+        Kembali ke papan sinyal
+      </Link>
       <Suspense fallback={<CoinReportSkeleton />}>
         <Report params={params} />
       </Suspense>

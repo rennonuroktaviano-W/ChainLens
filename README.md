@@ -1,8 +1,8 @@
 # ChainLens
 
-Terminal pribadi untuk menganalisis memecoin DEX tahap awal di Solana: keamanan kontrak, holder, likuiditas, dan skor risiko.
+Platform sinyal untuk memecoin Solana. Tiap koin diberi sinyal layak beli, tunggu dulu, telat, atau bahaya dari keamanan kontrak, holder, likuiditas, dan pergerakan harganya.
 
-Tempel alamat koin Solana mana pun, lalu hasilnya dihitung dari data langsung: blockchain Solana, RugCheck, DexScreener, Jupiter, dan GeckoTerminal. Semuanya bisa dipakai tanpa API key.
+Tempel alamat koin Solana mana pun, lalu hasilnya dihitung dari data langsung: blockchain Solana, RugCheck, DexScreener, Jupiter, PumpPortal, dan GeckoTerminal. Semuanya bisa dipakai tanpa API key.
 
 ## Struktur
 
@@ -13,11 +13,11 @@ ChainLens/
 └── DEVELOPMENT_ACTIVITY_LOG.md
 ```
 
-Belum ada backend atau database.
+Belum ada backend terpisah. Catatan sinyal disimpan di file SQLite lokal, `web/.data/signals.db`.
 
 ## Kebutuhan
 
-- Web: Node.js 20.9 atau lebih baru
+- Web: Node.js 22.13 atau lebih baru
 
 ## Menjalankan web
 
